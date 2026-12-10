@@ -215,6 +215,6 @@ module Resque
 
   # Set the before_child_exit proc.
   def self.before_child_exit=(before_child_exit)
-    register_hook(:before_child_exit, block)
+    register_hook(:before_child_exit, before_child_exit)
   end
 end

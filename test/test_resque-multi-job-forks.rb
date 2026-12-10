@@ -184,6 +184,18 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     Resque::Worker.instance_method(:work_without_multi_job_forks).parameters.any? { |type, _| type == :key }
   end
 
+  def test_before_child_exit_hook_can_be_assigned
+    helper_hooks = Resque.before_child_exit.dup
+    hook = proc { |worker| $SEQ_WRITER.print "assigned_hook_#{worker.jobs_processed}\n" }
+
+    Resque.before_child_exit = hook
+
+    assert_equal(helper_hooks + [hook], Resque.before_child_exit)
+  ensure
+    Resque.send(:clear_hooks, :before_child_exit)
+    Resque.send(:register_hook, :before_child_exit, helper_hooks)
+  end
+
   def teardown
     # make sure we don't clobber any other tests.
     ENV['JOBS_PER_FORK'] = nil
