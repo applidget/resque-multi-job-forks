@@ -31,3 +31,14 @@ Style/SpecialGlobalVars:
 Metrics:
   Exclude:
     - test/**/*
+
+# The plugin reopens Resque::Worker.
+Metrics/ClassLength:
+  Exclude:
+    - lib/resque-multi-job-forks.rb
+
+# A copy of Resque::Worker#perform_with_fork, kept line for line to diff it
+# against resque's on each upgrade.
+Metrics/MethodLength:
+  AllowedMethods:
+    - perform_with_fork_with_multi_job_forks

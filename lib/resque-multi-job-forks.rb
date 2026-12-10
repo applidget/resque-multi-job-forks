@@ -21,28 +21,9 @@ module Resque
     if multi_jobs_per_fork? && !method_defined?(:shutdown_without_multi_job_forks)
 
       def fork
-        if (child = Kernel.fork)
-          child
-        else
-          if term_child
-            unregister_signal_handlers
-            trap('TERM') do
-              trap('TERM') do
-                # Ignore subsequent term signals
-              end
-
-              raise TermException, 'SIGTERM' if @performing_job
-
-              # If a job is in progress, stop it immediately.
-
-              # If we're not currently running a job, shut down cleanly.
-              # This allows us to push unworked jobs back on the queue.
-              shutdown
-            end
-            trap('QUIT') { shutdown }
-          end
-          nil
-        end
+        child = Kernel.fork
+        trap_child_signals if child.nil? && term_child
+        child
       end
 
       # Copy of Resque::Worker#perform_with_fork (identical in resque 2.6 to
@@ -92,12 +73,8 @@ module Resque
 
       def perform_with_multi_job_forks(job = nil, &)
         @fork_per_job = true unless fork_hijacked? # reconnect and after_fork
-        if shutdown?
-          # We got a request to shut down _after_ grabbing a job but _before_ starting work
-          # on it. Immediately report the job as failed and return.
-          report_failed_job(job, WorkerTerminated.new('shutdown before job start')) if job
-          return
-        end
+        return fail_job_before_start(job) if shutdown?
+
         @performing_job = true
         perform_without_multi_job_forks(job, &)
         hijack_fork unless fork_hijacked?
@@ -159,6 +136,28 @@ module Resque
       rescue Errno::ESRCH
         nil
       end
+    end
+
+    # In the child, a TERM during a job stops it at once; between jobs the
+    # child shuts down cleanly, so the unworked jobs go back on the queue.
+    def trap_child_signals
+      unregister_signal_handlers
+      trap('TERM') do
+        trap('TERM') do
+          # Ignore subsequent term signals
+        end
+        raise TermException, 'SIGTERM' if @performing_job
+
+        shutdown
+      end
+      trap('QUIT') { shutdown }
+    end
+
+    # A shutdown was requested after the job was reserved but before it
+    # started.
+    def fail_job_before_start(job)
+      report_failed_job(job, WorkerTerminated.new('shutdown before job start')) if job
+      nil
     end
 
     def parent_process?
