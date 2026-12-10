@@ -5,10 +5,8 @@ require 'resque/plugins/multi_job_forks/rss_reader'
 module Resque
   class Worker
     include Plugins::MultiJobForks::RssReader
-    attr_accessor :seconds_per_fork
-    attr_accessor :jobs_per_fork
-    attr_accessor :memory_threshold
-    attr_reader   :jobs_processed
+    attr_writer :seconds_per_fork, :jobs_per_fork, :memory_threshold
+    attr_reader :jobs_processed
 
     WorkerTerminated = Class.new(StandardError)
 
