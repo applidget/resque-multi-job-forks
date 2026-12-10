@@ -150,6 +150,40 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     ], sequence, 'correct sequence')
   end
 
+  def test_work_yields_each_processed_job_to_its_block
+    ENV['JOBS_PER_FORK'] = '20'
+    Resque.enqueue(QuickSequenceJob, 1)
+    Resque.enqueue(QuickSequenceJob, 2)
+
+    @worker.work(0) { |job| $SEQ_WRITER.print "block_#{job.args.first}\n" }
+    $SEQ_WRITER.close
+    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+
+    assert_equal(%i[before_fork after_fork work_1 block_1 work_2 block_2 before_child_exit_2],
+                 sequence, 'correct sequence')
+  end
+
+  def test_work_accepts_the_interval_options_of_resque
+    omit_unless(work_takes_interval_options?, 'resque < 3 has no interval options')
+    Resque.enqueue(QuickSequenceJob, 1)
+
+    @worker.work(0, min_interval: 0, max_interval: 0, backoff_interval: 0)
+    $SEQ_WRITER.close
+    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+
+    assert_include(sequence, :work_1)
+  end
+
+  # resque-pool passes the interval options only when work takes more than
+  # two parameters.
+  def test_work_has_the_parameters_resque_pool_expects
+    assert_equal(work_takes_interval_options?, @worker.method(:work).parameters.size > 2)
+  end
+
+  def work_takes_interval_options?
+    Resque::Worker.instance_method(:work_without_multi_job_forks).parameters.any? { |type, _| type == :key }
+  end
+
   def teardown
     # make sure we don't clobber any other tests.
     ENV['JOBS_PER_FORK'] = nil

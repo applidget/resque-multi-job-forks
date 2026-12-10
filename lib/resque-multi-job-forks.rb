@@ -45,15 +45,22 @@ module Resque
         end
       end
 
-      def work_with_multi_job_forks(*args)
-        pid # forces @pid to be set in the parent
-        work_without_multi_job_forks(*args)
-        release_and_exit! unless is_parent_process?
+      # resque-pool only passes the interval options of resque 3 to a work
+      # method that takes more than two parameters, so the wrapper keeps the
+      # signature of the work method it wraps.
+      if instance_method(:work).parameters.any? { |type, _| type == :key }
+        def work_with_multi_job_forks(interval = 5.0, **interval_options, &block)
+          work_in_parent_and_children { work_without_multi_job_forks(interval, **interval_options, &block) }
+        end
+      else
+        def work_with_multi_job_forks(interval = 5.0, &block)
+          work_in_parent_and_children { work_without_multi_job_forks(interval, &block) }
+        end
       end
       alias_method :work_without_multi_job_forks, :work
       alias_method :work, :work_with_multi_job_forks
 
-      def perform_with_multi_job_forks(job = nil)
+      def perform_with_multi_job_forks(job = nil, &block)
         @fork_per_job = true unless fork_hijacked? # reconnect and after_fork
         if shutdown?
           # We got a request to shut down _after_ grabbing a job but _before_ starting work
@@ -64,7 +71,7 @@ module Resque
           return
         end
         @performing_job = true
-        perform_without_multi_job_forks(job)
+        perform_without_multi_job_forks(job, &block)
         hijack_fork unless fork_hijacked?
         @jobs_processed += 1
       ensure
@@ -127,6 +134,12 @@ module Resque
 
     def is_parent_process?
       @child || @pid == Process.pid
+    end
+
+    def work_in_parent_and_children
+      pid # forces @pid to be set in the parent
+      yield
+      release_and_exit! unless is_parent_process?
     end
 
     def release_and_exit!
