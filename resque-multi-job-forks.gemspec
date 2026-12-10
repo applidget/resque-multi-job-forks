@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 $:.push File.expand_path('lib', __dir__)
 
 Gem::Specification.new do |s|
@@ -8,7 +9,8 @@ Gem::Specification.new do |s|
   s.email       = ['mick@zendesk.com', 'luke@lividpenguin.com', 'sergei.tulentsev@gmail.com']
   s.homepage    = 'https://github.com/stulentsev/resque-multi-job-forks'
   s.summary     = 'Have your resque workers process more that one job'
-  s.description = 'When your resque jobs are frequent and fast, the overhead of forking and running your after_fork might get too big.'
+  s.description = 'When your resque jobs are frequent and fast, ' \
+                  'the overhead of forking and running your after_fork might get too big.'
   s.required_ruby_version = '>= 4.0'
 
   s.add_dependency('json')

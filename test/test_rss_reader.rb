@@ -1,8 +1,8 @@
 # frozen_string_literal: true
+
 require File.join(__dir__, '/helper')
 
 class TestRssReader < Test::Unit::TestCase
-
   def setup
     @object = Object.new
     @object.extend Resque::Plugins::MultiJobForks::RssReader
@@ -31,5 +31,4 @@ class TestRssReader < Test::Unit::TestCase
       assert @object.rss_linux > 1000
     end
   end
-
 end

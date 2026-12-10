@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 require 'resque'
 require 'resque/worker'
 require 'resque/plugins/multi_job_forks/rss_reader'
@@ -6,6 +7,7 @@ require 'resque/plugins/multi_job_forks/rss_reader'
 module Resque
   class Worker
     include Plugins::MultiJobForks::RssReader
+
     attr_writer :seconds_per_fork, :jobs_per_fork, :memory_threshold
     attr_reader :jobs_processed
 
@@ -30,13 +32,12 @@ module Resque
               end
 
               raise TermException, 'SIGTERM' if @performing_job
-                # If a job is in progress, stop it immediately.
-                
-              
-                # If we're not currently running a job, shut down cleanly.
-                # This allows us to push unworked jobs back on the queue.
-                shutdown
-              
+
+              # If a job is in progress, stop it immediately.
+
+              # If we're not currently running a job, shut down cleanly.
+              # This allows us to push unworked jobs back on the queue.
+              shutdown
             end
             trap('QUIT') { shutdown }
           end
@@ -138,9 +139,9 @@ module Resque
       # Reconnect only once
       def reconnect_with_multi_job_forks
         return if @reconnected
-          reconnect_without_multi_job_forks
-          @reconnected = true
-        
+
+        reconnect_without_multi_job_forks
+        @reconnected = true
       end
       alias reconnect_without_multi_job_forks reconnect
       alias reconnect reconnect_with_multi_job_forks
@@ -151,6 +152,7 @@ module Resque
     # and is re-registered in children (term_child normally unregisters it).
     def shutdown_child
       return unless @child
+
       begin
         log_with_severity :debug, "multi_jobs_per_fork: Sending QUIT signal to #{@child}"
         Process.kill('QUIT', @child)
@@ -228,7 +230,6 @@ module Resque
       @memory_threshold ||= ENV['RESQUE_MEM_THRESHOLD'].to_i
       @memory_threshold.positive? && @memory_threshold
     end
-
   end
 
   # the `before_child_exit` hook will run in the child process

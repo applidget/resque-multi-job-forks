@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 $:.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
 $:.unshift(File.dirname(__FILE__))
 
@@ -24,9 +25,9 @@ module Resque
 
     def log_with_severity(severity, msg)
       return unless ENV['VERBOSE']
-        s = severity.to_s[0].upcase
-        $stderr.print "*** [#{Time.now}] [#{Process.pid}] #{self} #{s}: #{msg}\n"
-      
+
+      s = severity.to_s[0].upcase
+      $stderr.print "*** [#{Time.now}] [#{Process.pid}] #{self} #{s}: #{msg}\n"
     end
 
     def report_failed_job(_job, exception)
@@ -63,7 +64,6 @@ class PendingExceptionJob
     $SEQ_WRITER.print "pending_exception_#{index}_#{$!.class}\n"
   end
 end
-
 
 # test hooks, tracks sequence.
 Resque.after_fork do

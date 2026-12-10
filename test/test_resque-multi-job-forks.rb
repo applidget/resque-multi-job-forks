@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 require File.join(__dir__, '/helper')
 
 class TestResqueMultiJobForks < Test::Unit::TestCase
@@ -21,12 +22,12 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     # INTERVAL=0 will exit when no more jobs left
     @worker.work(0)
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     # test the sequence is correct.
     assert_equal(%i[before_fork after_fork work_1 work_2 work_3
-                  before_child_exit_3 before_fork after_fork work_4
-                  before_child_exit_1], sequence, 'correct sequence')
+                    before_child_exit_3 before_fork after_fork work_4
+                    before_child_exit_1], sequence, 'correct sequence')
   end
 
   def test_graceful_shutdown_during_first_job
@@ -43,11 +44,11 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     # INTERVAL=0 will exit when no more jobs left
     @worker.work(0)
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     # test the sequence is correct.
     assert_equal(%i[before_fork after_fork work_1
-                  before_child_exit_1], sequence, 'correct sequence')
+                    before_child_exit_1], sequence, 'correct sequence')
     t.join
   end
 
@@ -66,7 +67,7 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     # INTERVAL=0 will exit when no more jobs left
     @worker.work(0)
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     # test the sequence is correct.
     assert_equal(%i[before_fork after_fork], sequence, 'correct sequence')
@@ -89,11 +90,11 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     # INTERVAL=0 will exit when no more jobs left
     @worker.work(0)
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     # test the sequence is correct.
     assert_equal(%i[before_fork after_fork failed_job_resque_termexception
-                  before_child_exit_1], sequence, 'correct sequence')
+                    before_child_exit_1], sequence, 'correct sequence')
     t.join
   end
 
@@ -115,8 +116,9 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     @worker.work(0)
     $SEQ_WRITER.close
 
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
-    assert_equal(%i[before_fork after_fork work_1 before_child_exit_1 failed_job_resque_worker_workerterminated], sequence, 'correct sequence')
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
+    assert_equal(%i[before_fork after_fork work_1 before_child_exit_1 failed_job_resque_worker_workerterminated],
+                 sequence, 'correct sequence')
 
     t.join
   end
@@ -133,22 +135,22 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     # INTERVAL=0 will exit when no more jobs left
     @worker.work(0)
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     assert_equal(%i[
-      before_fork after_fork
-      work_1 work_2 work_3 work_4 work_5
-      work_6 work_7 work_8 work_9 work_10
-      work_11 work_12 work_13 work_14 work_15
-      work_16 work_17 work_18 work_19 work_20
-      before_child_exit_20
-      before_fork after_fork
-      work_21 work_22 work_23 work_24 work_25
-      work_26 work_27 work_28 work_29 work_30
-      work_31 work_32 work_33 work_34 work_35
-      work_36 work_37 work_38 work_39 work_40
-      before_child_exit_20
-    ], sequence, 'correct sequence')
+                   before_fork after_fork
+                   work_1 work_2 work_3 work_4 work_5
+                   work_6 work_7 work_8 work_9 work_10
+                   work_11 work_12 work_13 work_14 work_15
+                   work_16 work_17 work_18 work_19 work_20
+                   before_child_exit_20
+                   before_fork after_fork
+                   work_21 work_22 work_23 work_24 work_25
+                   work_26 work_27 work_28 work_29 work_30
+                   work_31 work_32 work_33 work_34 work_35
+                   work_36 work_37 work_38 work_39 work_40
+                   before_child_exit_20
+                 ], sequence, 'correct sequence')
   end
 
   def test_work_yields_each_processed_job_to_its_block
@@ -158,7 +160,7 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
 
     @worker.work(0) { |job| $SEQ_WRITER.print "block_#{job.args.first}\n" }
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     assert_equal(%i[before_fork after_fork work_1 block_1 work_2 block_2 before_child_exit_2],
                  sequence, 'correct sequence')
@@ -170,7 +172,7 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
 
     @worker.work(0, min_interval: 0, max_interval: 0, backoff_interval: 0)
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     assert_include(sequence, :work_1)
   end
@@ -194,7 +196,7 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
 
     @worker.work(0)
     $SEQ_WRITER.close
-    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+    sequence = $SEQ_READER.each_line.map { |l| l.strip.to_sym }
 
     assert_equal(%i[before_fork after_fork pending_exception_1_NilClass pending_exception_2_NilClass
                     before_child_exit_2], sequence, 'correct sequence')
@@ -217,5 +219,4 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     ENV['JOBS_PER_FORK'] = nil
     Resque::Worker.kill_all_heartbeat_threads
   end
-
 end
