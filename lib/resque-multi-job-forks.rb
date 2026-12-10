@@ -47,7 +47,7 @@ module Resque
       # keeps working. Resque only does that when fork raises
       # NotImplementedError, from its rescue clause: the job would run with
       # that exception pending in $!, and re-raise it on a bare `raise`.
-      def perform_with_fork(job, &block)
+      def perform_with_fork_with_multi_job_forks(job, &block)
         run_hook :before_fork, job
 
         @child = fork
@@ -69,6 +69,8 @@ module Resque
         job.fail(DirtyExit.new("Child process received unhandled signal #{$?}", $?)) if $?.signaled?
         @child = nil
       end
+      alias_method :perform_with_fork_without_multi_job_forks, :perform_with_fork
+      alias_method :perform_with_fork, :perform_with_fork_with_multi_job_forks
 
       # resque-pool only passes the interval options of resque 3 to a work
       # method that takes more than two parameters, so the wrapper keeps the
