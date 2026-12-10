@@ -16,8 +16,8 @@ module Resque
 
     if multi_jobs_per_fork? && !method_defined?(:shutdown_without_multi_job_forks)
 
-      def fork(&block)
-        if child = Kernel.fork
+      def fork()
+        if (child = Kernel.fork)
           return child
         else
           if term_child
@@ -47,13 +47,13 @@ module Resque
       # keeps working. Resque only does that when fork raises
       # NotImplementedError, from its rescue clause: the job would run with
       # that exception pending in $!, and re-raise it on a bare `raise`.
-      def perform_with_fork_with_multi_job_forks(job, &block)
+      def perform_with_fork_with_multi_job_forks(job, &)
         run_hook :before_fork, job
 
         @child = fork
         unless @child
           @fork_per_job = false
-          perform(job, &block)
+          perform(job, &)
           return
         end
 
@@ -76,18 +76,18 @@ module Resque
       # method that takes more than two parameters, so the wrapper keeps the
       # signature of the work method it wraps.
       if instance_method(:work).parameters.any? { |type, _| type == :key }
-        def work_with_multi_job_forks(interval = 5.0, **interval_options, &block)
-          work_in_parent_and_children { work_without_multi_job_forks(interval, **interval_options, &block) }
+        def work_with_multi_job_forks(interval = 5.0, **interval_options, &)
+          work_in_parent_and_children { work_without_multi_job_forks(interval, **interval_options, &) }
         end
       else
-        def work_with_multi_job_forks(interval = 5.0, &block)
-          work_in_parent_and_children { work_without_multi_job_forks(interval, &block) }
+        def work_with_multi_job_forks(interval = 5.0, &)
+          work_in_parent_and_children { work_without_multi_job_forks(interval, &) }
         end
       end
       alias_method :work_without_multi_job_forks, :work
       alias_method :work, :work_with_multi_job_forks
 
-      def perform_with_multi_job_forks(job = nil, &block)
+      def perform_with_multi_job_forks(job = nil, &)
         @fork_per_job = true unless fork_hijacked? # reconnect and after_fork
         if shutdown?
           # We got a request to shut down _after_ grabbing a job but _before_ starting work
@@ -98,7 +98,7 @@ module Resque
           return
         end
         @performing_job = true
-        perform_without_multi_job_forks(job, &block)
+        perform_without_multi_job_forks(job, &)
         hijack_fork unless fork_hijacked?
         @jobs_processed += 1
       ensure
@@ -159,14 +159,14 @@ module Resque
       end
     end
 
-    def is_parent_process?
+    def parent_process?
       @child || @pid == Process.pid
     end
 
     def work_in_parent_and_children
       pid # forces @pid to be set in the parent
       yield
-      release_and_exit! unless is_parent_process?
+      release_and_exit! unless parent_process?
     end
 
     def release_and_exit!

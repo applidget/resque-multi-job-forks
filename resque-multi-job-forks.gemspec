@@ -11,11 +11,10 @@ Gem::Specification.new do |s|
   s.description = "When your resque jobs are frequent and fast, the overhead of forking and running your after_fork might get too big."
   s.required_ruby_version = ">= 4.0"
 
+  s.add_dependency("json")
   # Depends on minor version, due to monkeypatches Resque::Worker internals.
-  s.add_runtime_dependency("resque", ">= 2.6", "< 3.3")
-  s.add_runtime_dependency("json")
+  s.add_dependency("resque", ">= 2.6", "< 3.3")
 
   s.files         = Dir["lib/**/*"]
-  s.test_files    = Dir["test/**/*"]
   s.require_paths = ["lib"]
 end

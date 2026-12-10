@@ -28,7 +28,7 @@ module Resque
       end
     end
 
-    def report_failed_job(job, exception)
+    def report_failed_job(_job, exception)
       $SEQ_WRITER.print "failed_job_#{exception.class.name.downcase.gsub('::', '_')}\n"
     end
 
@@ -46,24 +46,24 @@ end
 # test job, tracks sequence.
 class SequenceJob
   @queue = :jobs
-  def self.perform(i)
+  def self.perform(index)
     sleep(2)
-    $SEQ_WRITER.print "work_#{i}\n"
+    $SEQ_WRITER.print "work_#{index}\n"
   end
 end
 
 class QuickSequenceJob
   @queue = :jobs
-  def self.perform(i)
-    $SEQ_WRITER.print "work_#{i}\n"
+  def self.perform(index)
+    $SEQ_WRITER.print "work_#{index}\n"
   end
 end
 
 # test job, tracks the exception pending when it runs.
 class PendingExceptionJob
   @queue = :jobs
-  def self.perform(i)
-    $SEQ_WRITER.print "pending_exception_#{i}_#{$!.class}\n"
+  def self.perform(index)
+    $SEQ_WRITER.print "pending_exception_#{index}_#{$!.class}\n"
   end
 end
 
