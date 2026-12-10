@@ -1,0 +1,30 @@
+AllCops:
+  TargetRubyVersion: 4.0
+  NewCops: enable
+  SuggestExtensions: false
+
+Gemspec/RequireMFA:
+  Enabled: false
+
+Naming/FileName:
+  Exclude:
+    - lib/resque-multi-job-forks.rb
+    - test/test_resque-multi-job-forks.rb
+
+Naming/VariableNumber:
+  Exclude:
+    - test/**/*
+
+Style/Documentation:
+  Enabled: false
+
+Style/GlobalVars:
+  Exclude:
+    - test/**/*
+
+Style/SpecialGlobalVars:
+  EnforcedStyle: use_perl_names
+
+Metrics:
+  Exclude:
+    - test/**/*
