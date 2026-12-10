@@ -16,7 +16,8 @@ Or install it yourself as:
     
 ## Version compatibility
 
-* For resque 1.27 and later, use 0.5.0 or later.
+* For resque 2.6 to 3.2 on Ruby 4.0, use 0.6.0 or later.
+* For resque 1.27 to 2.6, use 0.5.0 to 0.5.7.
 * For resque 1.26, use 0.4.5.
 
 (this should be handled correctly by bundler, but mentioning just in case)

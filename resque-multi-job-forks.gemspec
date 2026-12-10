@@ -4,7 +4,7 @@ $:.push File.expand_path('lib', __dir__)
 
 Gem::Specification.new do |s|
   s.name        = 'resque-multi-job-forks'
-  s.version     = '0.5.7'
+  s.version     = '0.6.0'
   s.authors     = ['Mick Staugaard', 'Luke Antins', 'Sergio Tulentsev']
   s.email       = ['mick@zendesk.com', 'luke@lividpenguin.com', 'sergei.tulentsev@gmail.com']
   s.homepage    = 'https://github.com/stulentsev/resque-multi-job-forks'
