@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 require 'resque'
 require 'resque/worker'
 require 'resque/plugins/multi_job_forks/rss_reader'
@@ -8,17 +9,18 @@ module Resque
     attr_writer :seconds_per_fork, :jobs_per_fork, :memory_threshold
     attr_reader :jobs_processed
 
-    WorkerTerminated = Class.new(StandardError)
+    class WorkerTerminated < StandardError
+    end
 
     def self.multi_jobs_per_fork?
-      ENV["DISABLE_MULTI_JOBS_PER_FORK"].nil?
+      ENV['DISABLE_MULTI_JOBS_PER_FORK'].nil?
     end
 
     if multi_jobs_per_fork? && !method_defined?(:shutdown_without_multi_job_forks)
 
-      def fork()
+      def fork
         if (child = Kernel.fork)
-          return child
+          child
         else
           if term_child
             unregister_signal_handlers
@@ -27,14 +29,14 @@ module Resque
                 # Ignore subsequent term signals
               end
 
-              if @performing_job
+              raise TermException, 'SIGTERM' if @performing_job
                 # If a job is in progress, stop it immediately.
-                raise TermException.new("SIGTERM")
-              else
+                
+              
                 # If we're not currently running a job, shut down cleanly.
                 # This allows us to push unworked jobs back on the queue.
                 shutdown
-              end
+              
             end
             trap('QUIT') { shutdown }
           end
@@ -69,8 +71,8 @@ module Resque
         job.fail(DirtyExit.new("Child process received unhandled signal #{$?}", $?)) if $?.signaled?
         @child = nil
       end
-      alias_method :perform_with_fork_without_multi_job_forks, :perform_with_fork
-      alias_method :perform_with_fork, :perform_with_fork_with_multi_job_forks
+      alias perform_with_fork_without_multi_job_forks perform_with_fork
+      alias perform_with_fork perform_with_fork_with_multi_job_forks
 
       # resque-pool only passes the interval options of resque 3 to a work
       # method that takes more than two parameters, so the wrapper keeps the
@@ -84,17 +86,15 @@ module Resque
           work_in_parent_and_children { work_without_multi_job_forks(interval, &) }
         end
       end
-      alias_method :work_without_multi_job_forks, :work
-      alias_method :work, :work_with_multi_job_forks
+      alias work_without_multi_job_forks work
+      alias work work_with_multi_job_forks
 
       def perform_with_multi_job_forks(job = nil, &)
         @fork_per_job = true unless fork_hijacked? # reconnect and after_fork
         if shutdown?
           # We got a request to shut down _after_ grabbing a job but _before_ starting work
           # on it. Immediately report the job as failed and return.
-          if job
-            report_failed_job(job, WorkerTerminated.new("shutdown before job start"))
-          end
+          report_failed_job(job, WorkerTerminated.new('shutdown before job start')) if job
           return
         end
         @performing_job = true
@@ -104,46 +104,46 @@ module Resque
       ensure
         @performing_job = false
       end
-      alias_method :perform_without_multi_job_forks, :perform
-      alias_method :perform, :perform_with_multi_job_forks
+      alias perform_without_multi_job_forks perform
+      alias perform perform_with_multi_job_forks
 
       def shutdown_with_multi_job_forks?
         release_fork if fork_hijacked? && (fork_job_limit_reached? || @shutdown)
         shutdown_without_multi_job_forks?
       end
-      alias_method :shutdown_without_multi_job_forks?, :shutdown?
-      alias_method :shutdown?, :shutdown_with_multi_job_forks?
+      alias shutdown_without_multi_job_forks? shutdown?
+      alias shutdown? shutdown_with_multi_job_forks?
 
       def shutdown_with_multi_job_forks
         shutdown_child
         shutdown_without_multi_job_forks
       end
-      alias_method :shutdown_without_multi_job_forks, :shutdown
-      alias_method :shutdown, :shutdown_with_multi_job_forks
+      alias shutdown_without_multi_job_forks shutdown
+      alias shutdown shutdown_with_multi_job_forks
 
       def pause_processing_with_multi_job_forks
         shutdown_child
         pause_processing_without_multi_job_forks
       end
-      alias_method :pause_processing_without_multi_job_forks, :pause_processing
-      alias_method :pause_processing, :pause_processing_with_multi_job_forks
+      alias pause_processing_without_multi_job_forks pause_processing
+      alias pause_processing pause_processing_with_multi_job_forks
 
       def working_on_with_worker_registration(job)
         register_worker
         working_on_without_worker_registration(job)
       end
-      alias_method :working_on_without_worker_registration, :working_on
-      alias_method :working_on, :working_on_with_worker_registration
+      alias working_on_without_worker_registration working_on
+      alias working_on working_on_with_worker_registration
 
       # Reconnect only once
       def reconnect_with_multi_job_forks
-        unless @reconnected
+        return if @reconnected
           reconnect_without_multi_job_forks
           @reconnected = true
-        end
+        
       end
-      alias_method :reconnect_without_multi_job_forks, :reconnect
-      alias_method :reconnect, :reconnect_with_multi_job_forks
+      alias reconnect_without_multi_job_forks reconnect
+      alias reconnect reconnect_with_multi_job_forks
     end
 
     # Need to tell the child to shutdown since it might be looping performing
@@ -217,7 +217,7 @@ module Resque
     end
 
     def jobs_per_fork
-      @jobs_per_fork ||= ENV['JOBS_PER_FORK'].nil? ? nil : ENV['JOBS_PER_FORK'].to_i
+      @jobs_per_fork ||= ENV['JOBS_PER_FORK']&.to_i
     end
 
     def fork_job_over_memory_threshold?
@@ -225,8 +225,8 @@ module Resque
     end
 
     def memory_threshold
-      @memory_threshold ||= ENV["RESQUE_MEM_THRESHOLD"].to_i
-      @memory_threshold > 0 && @memory_threshold
+      @memory_threshold ||= ENV['RESQUE_MEM_THRESHOLD'].to_i
+      @memory_threshold.positive? && @memory_threshold
     end
 
   end

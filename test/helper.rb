@@ -1,5 +1,6 @@
-$LOAD_PATH.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
-$LOAD_PATH.unshift(File.dirname(__FILE__))
+# frozen_string_literal: true
+$:.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
+$:.unshift(File.dirname(__FILE__))
 
 $TESTING = true
 
@@ -12,7 +13,7 @@ require 'resque-multi-job-forks'
 require 'timeout'
 
 # setup redis & resque.
-$redis = Redis.new(:db => 1)
+$redis = Redis.new(db: 1)
 Resque.redis = $redis
 
 # adds simple STDOUT logging to test workers.
@@ -22,10 +23,10 @@ module Resque
     attr_accessor :start_lag
 
     def log_with_severity(severity, msg)
-      if ENV['VERBOSE']
+      return unless ENV['VERBOSE']
         s = severity.to_s[0].upcase
         $stderr.print "*** [#{Time.now}] [#{Process.pid}] #{self} #{s}: #{msg}\n"
-      end
+      
     end
 
     def report_failed_job(_job, exception)
@@ -33,11 +34,7 @@ module Resque
     end
 
     def fork_hijacked?
-      if @release_fork_limit
-        if start_lag
-          sleep start_lag
-        end
-      end
+      sleep start_lag if @release_fork_limit && start_lag
       @release_fork_limit
     end
   end

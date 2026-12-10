@@ -22,6 +22,9 @@ Style/GlobalVars:
   Exclude:
     - test/**/*
 
+Style/ModuleFunction:
+  EnforcedStyle: extend_self
+
 Style/SpecialGlobalVars:
   EnforcedStyle: use_perl_names
 

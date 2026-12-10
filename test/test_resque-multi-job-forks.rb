@@ -1,4 +1,5 @@
-require File.join(File.expand_path(File.dirname(__FILE__)), '/helper')
+# frozen_string_literal: true
+require File.join(__dir__, '/helper')
 
 class TestResqueMultiJobForks < Test::Unit::TestCase
   def setup
@@ -8,7 +9,7 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
   end
 
   def test_timeout_limit_sequence_of_events
-    @worker.log_with_severity :debug, "in test_timeout_limit_sequence_of_events"
+    @worker.log_with_severity :debug, 'in test_timeout_limit_sequence_of_events'
     # only allow enough time for 3 jobs to process.
     @worker.seconds_per_fork = 3
 
@@ -23,13 +24,13 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
 
     # test the sequence is correct.
-    assert_equal([:before_fork, :after_fork, :work_1, :work_2, :work_3,
-                  :before_child_exit_3, :before_fork, :after_fork, :work_4,
-                  :before_child_exit_1], sequence, 'correct sequence')
+    assert_equal(%i[before_fork after_fork work_1 work_2 work_3
+                  before_child_exit_3 before_fork after_fork work_4
+                  before_child_exit_1], sequence, 'correct sequence')
   end
 
   def test_graceful_shutdown_during_first_job
-    @worker.log_with_severity :debug, "in test_graceful_shutdown_during_first_job"
+    @worker.log_with_severity :debug, 'in test_graceful_shutdown_during_first_job'
     # enough time for all jobs to process.
     @worker.seconds_per_fork = 60
 
@@ -45,13 +46,13 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
 
     # test the sequence is correct.
-    assert_equal([:before_fork, :after_fork, :work_1,
-                  :before_child_exit_1], sequence, 'correct sequence')
+    assert_equal(%i[before_fork after_fork work_1
+                  before_child_exit_1], sequence, 'correct sequence')
     t.join
   end
 
   def test_immediate_shutdown_during_first_job
-    @worker.log_with_severity :debug, "in test_immediate_shutdown_during_first_job"
+    @worker.log_with_severity :debug, 'in test_immediate_shutdown_during_first_job'
     # enough time for all jobs to process.
     @worker.seconds_per_fork = 60
     @worker.term_child = false
@@ -60,7 +61,7 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     Resque.enqueue(SequenceJob, 2)
     t = Thread.new do
       sleep 0.5 # before first job can complete
-      Process.kill("INT", @worker.pid) # triggers shutdown! in main thread
+      Process.kill('INT', @worker.pid) # triggers shutdown! in main thread
     end
     # INTERVAL=0 will exit when no more jobs left
     @worker.work(0)
@@ -68,12 +69,12 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
 
     # test the sequence is correct.
-    assert_equal([:before_fork, :after_fork], sequence, 'correct sequence')
+    assert_equal(%i[before_fork after_fork], sequence, 'correct sequence')
     t.join
   end
 
   def test_sigterm_shutdown_during_first_job
-    @worker.log_with_severity :debug, "in test_sigterm_shutdown_during_first_job"
+    @worker.log_with_severity :debug, 'in test_sigterm_shutdown_during_first_job'
     # enough time for all jobs to process.
     @worker.seconds_per_fork = 60
     @worker.term_child = true
@@ -83,7 +84,7 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     Resque.enqueue(SequenceJob, 2)
     t = Thread.new do
       sleep 1.0 # before first job can complete
-      Process.kill("INT", @worker.pid) # triggers shutdown! in main thread
+      Process.kill('INT', @worker.pid) # triggers shutdown! in main thread
     end
     # INTERVAL=0 will exit when no more jobs left
     @worker.work(0)
@@ -91,13 +92,13 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
 
     # test the sequence is correct.
-    assert_equal([:before_fork, :after_fork, :failed_job_resque_termexception,
-                  :before_child_exit_1], sequence, 'correct sequence')
+    assert_equal(%i[before_fork after_fork failed_job_resque_termexception
+                  before_child_exit_1], sequence, 'correct sequence')
     t.join
   end
 
   def test_shutdown_between_jobs
-    @worker.log_with_severity :debug, "in test_sigterm_shutdown_during_first_job"
+    @worker.log_with_severity :debug, 'in test_sigterm_shutdown_during_first_job'
     # enough time for all jobs to process.
     @worker.seconds_per_fork = 60
     @worker.term_child = true
@@ -109,20 +110,20 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     Resque.enqueue(SequenceJob, 2)
     t = Thread.new do
       sleep 2
-      Process.kill("TERM", @worker.pid)
+      Process.kill('TERM', @worker.pid)
     end
     @worker.work(0)
     $SEQ_WRITER.close
 
     sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
-    assert_equal([:before_fork, :after_fork, :work_1, :before_child_exit_1, :failed_job_resque_worker_workerterminated], sequence, 'correct sequence')
+    assert_equal(%i[before_fork after_fork work_1 before_child_exit_1 failed_job_resque_worker_workerterminated], sequence, 'correct sequence')
 
     t.join
   end
 
   # test we can also limit fork job process by a job limit.
   def test_job_limit_sequence_of_events
-    @worker.log_with_severity :debug, "in test_job_limit_sequence_of_events"
+    @worker.log_with_severity :debug, 'in test_job_limit_sequence_of_events'
     # only allow 20 jobs per fork
     ENV['JOBS_PER_FORK'] = '20'
 
