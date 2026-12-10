@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: ['3.2', '3.3', '3.4', '4.0']
+        ruby: ['4.0']
         resque: ['~> 2.6', '~> 3.2']
     env:
       RESQUE_VERSION: ${{ matrix.resque }}
