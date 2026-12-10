@@ -40,9 +40,36 @@ module Resque
             end
             trap('QUIT') { shutdown }
           end
-          raise NotImplementedError, "Pretending to not have forked"
-          # perform_with_fork will run the job and continue working...
+          nil
         end
+      end
+
+      # Copy of Resque::Worker#perform_with_fork (identical in resque 2.6 to
+      # 3.2), except that the child, where fork returns nil, runs the job and
+      # keeps working. Resque only does that when fork raises
+      # NotImplementedError, from its rescue clause: the job would run with
+      # that exception pending in $!, and re-raise it on a bare `raise`.
+      def perform_with_fork(job, &block)
+        run_hook :before_fork, job
+
+        @child = fork
+        unless @child
+          @fork_per_job = false
+          perform(job, &block)
+          return
+        end
+
+        srand # Reseeding
+        procline "Forked #{@child} at #{Time.now.to_i}"
+
+        begin
+          Process.waitpid(@child)
+        rescue SystemCallError
+          nil
+        end
+
+        job.fail(DirtyExit.new("Child process received unhandled signal #{$?}", $?)) if $?.signaled?
+        @child = nil
       end
 
       # resque-pool only passes the interval options of resque 3 to a work

@@ -59,6 +59,14 @@ class QuickSequenceJob
   end
 end
 
+# test job, tracks the exception pending when it runs.
+class PendingExceptionJob
+  @queue = :jobs
+  def self.perform(i)
+    $SEQ_WRITER.print "pending_exception_#{i}_#{$!.class}\n"
+  end
+end
+
 
 # test hooks, tracks sequence.
 Resque.after_fork do

@@ -184,6 +184,21 @@ class TestResqueMultiJobForks < Test::Unit::TestCase
     Resque::Worker.instance_method(:work_without_multi_job_forks).parameters.any? { |type, _| type == :key }
   end
 
+  # A bare `raise` in a job re-raises the pending exception, so none must be
+  # pending, in the first job of a fork as in the next ones.
+  def test_jobs_run_with_no_pending_exception
+    ENV['JOBS_PER_FORK'] = '20'
+    Resque.enqueue(PendingExceptionJob, 1)
+    Resque.enqueue(PendingExceptionJob, 2)
+
+    @worker.work(0)
+    $SEQ_WRITER.close
+    sequence = $SEQ_READER.each_line.map {|l| l.strip.to_sym }
+
+    assert_equal(%i[before_fork after_fork pending_exception_1_NilClass pending_exception_2_NilClass
+                    before_child_exit_2], sequence, 'correct sequence')
+  end
+
   def test_before_child_exit_hook_can_be_assigned
     helper_hooks = Resque.before_child_exit.dup
     hook = proc { |worker| $SEQ_WRITER.print "assigned_hook_#{worker.jobs_processed}\n" }
