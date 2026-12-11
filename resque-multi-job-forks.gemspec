@@ -1,24 +1,22 @@
-# -*- encoding: utf-8 -*-
-$:.push File.expand_path("../lib", __FILE__)
+# frozen_string_literal: true
+
+$:.push File.expand_path('lib', __dir__)
 
 Gem::Specification.new do |s|
-  s.name        = "resque-multi-job-forks"
-  s.version     = "0.5.7"
-  s.authors     = ["Mick Staugaard", "Luke Antins", 'Sergio Tulentsev']
-  s.email       = ["mick@zendesk.com", "luke@lividpenguin.com", 'sergei.tulentsev@gmail.com']
-  s.homepage    = "https://github.com/stulentsev/resque-multi-job-forks"
-  s.summary     = "Have your resque workers process more that one job"
-  s.description = "When your resque jobs are frequent and fast, the overhead of forking and running your after_fork might get too big."
+  s.name        = 'resque-multi-job-forks'
+  s.version     = '0.6.0'
+  s.authors     = ['Mick Staugaard', 'Luke Antins', 'Sergio Tulentsev']
+  s.email       = ['mick@zendesk.com', 'luke@lividpenguin.com', 'sergei.tulentsev@gmail.com']
+  s.homepage    = 'https://github.com/stulentsev/resque-multi-job-forks'
+  s.summary     = 'Have your resque workers process more that one job'
+  s.description = 'When your resque jobs are frequent and fast, ' \
+                  'the overhead of forking and running your after_fork might get too big.'
+  s.required_ruby_version = '>= 4.0'
 
-  # Depends on minor version, due to monkeypatches Resque::Worker internals.
-  s.add_runtime_dependency("resque", ">= 1.27.0", "< 2.7")
-  s.add_runtime_dependency("json")
+  s.add_dependency('json')
+  # Patches Resque::Worker internals: check them on each resque minor version.
+  s.add_dependency('resque', '>= 2.6', '< 4')
 
-  s.add_development_dependency("test-unit")
-  s.add_development_dependency("bundler")
-  s.add_development_dependency("rake")
-
-  s.files         = Dir["lib/**/*"]
-  s.test_files    = Dir["test/**/*"]
-  s.require_paths = ["lib"]
+  s.files         = Dir['lib/**/*']
+  s.require_paths = ['lib']
 end

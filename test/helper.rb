@@ -1,5 +1,7 @@
-$LOAD_PATH.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
-$LOAD_PATH.unshift(File.dirname(__FILE__))
+# frozen_string_literal: true
+
+$:.unshift(File.join(File.dirname(__FILE__), '..', 'lib'))
+$:.unshift(File.dirname(__FILE__))
 
 $TESTING = true
 
@@ -12,7 +14,7 @@ require 'resque-multi-job-forks'
 require 'timeout'
 
 # setup redis & resque.
-$redis = Redis.new(:db => 1)
+$redis = Redis.new(db: 1)
 Resque.redis = $redis
 
 # adds simple STDOUT logging to test workers.
@@ -22,22 +24,18 @@ module Resque
     attr_accessor :start_lag
 
     def log_with_severity(severity, msg)
-      if ENV['VERBOSE']
-        s = severity.to_s[0].upcase
-        $stderr.print "*** [#{Time.now}] [#{Process.pid}] #{self} #{s}: #{msg}\n"
-      end
+      return unless ENV['VERBOSE']
+
+      s = severity.to_s[0].upcase
+      $stderr.print "*** [#{Time.now}] [#{Process.pid}] #{self} #{s}: #{msg}\n"
     end
 
-    def report_failed_job(job, exception)
+    def report_failed_job(_job, exception)
       $SEQ_WRITER.print "failed_job_#{exception.class.name.downcase.gsub('::', '_')}\n"
     end
 
     def fork_hijacked?
-      if @release_fork_limit
-        if start_lag
-          sleep start_lag
-        end
-      end
+      sleep start_lag if @release_fork_limit && start_lag
       @release_fork_limit
     end
   end
@@ -46,19 +44,26 @@ end
 # test job, tracks sequence.
 class SequenceJob
   @queue = :jobs
-  def self.perform(i)
+  def self.perform(index)
     sleep(2)
-    $SEQ_WRITER.print "work_#{i}\n"
+    $SEQ_WRITER.print "work_#{index}\n"
   end
 end
 
 class QuickSequenceJob
   @queue = :jobs
-  def self.perform(i)
-    $SEQ_WRITER.print "work_#{i}\n"
+  def self.perform(index)
+    $SEQ_WRITER.print "work_#{index}\n"
   end
 end
 
+# test job, tracks the exception pending when it runs.
+class PendingExceptionJob
+  @queue = :jobs
+  def self.perform(index)
+    $SEQ_WRITER.print "pending_exception_#{index}_#{$!.class}\n"
+  end
+end
 
 # test hooks, tracks sequence.
 Resque.after_fork do

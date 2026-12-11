@@ -1,0 +1,44 @@
+AllCops:
+  TargetRubyVersion: 4.0
+  NewCops: enable
+  SuggestExtensions: false
+
+Gemspec/RequireMFA:
+  Enabled: false
+
+Naming/FileName:
+  Exclude:
+    - lib/resque-multi-job-forks.rb
+    - test/test_resque-multi-job-forks.rb
+
+Naming/VariableNumber:
+  Exclude:
+    - test/**/*
+
+Style/Documentation:
+  Enabled: false
+
+Style/GlobalVars:
+  Exclude:
+    - test/**/*
+
+Style/ModuleFunction:
+  EnforcedStyle: extend_self
+
+Style/SpecialGlobalVars:
+  EnforcedStyle: use_perl_names
+
+Metrics:
+  Exclude:
+    - test/**/*
+
+# The plugin reopens Resque::Worker.
+Metrics/ClassLength:
+  Exclude:
+    - lib/resque-multi-job-forks.rb
+
+# A copy of Resque::Worker#perform_with_fork, kept line for line to diff it
+# against resque's on each upgrade.
+Metrics/MethodLength:
+  AllowedMethods:
+    - perform_with_fork_with_multi_job_forks
