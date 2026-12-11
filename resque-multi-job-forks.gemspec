@@ -14,8 +14,8 @@ Gem::Specification.new do |s|
   s.required_ruby_version = '>= 4.0'
 
   s.add_dependency('json')
-  # Depends on minor version, due to monkeypatches Resque::Worker internals.
-  s.add_dependency('resque', '>= 2.6', '< 3.3')
+  # Patches Resque::Worker internals: check them on each resque minor version.
+  s.add_dependency('resque', '>= 2.6', '< 4')
 
   s.files         = Dir['lib/**/*']
   s.require_paths = ['lib']
